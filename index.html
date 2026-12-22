@@ -60,17 +60,22 @@ pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);bord
 
 <h2>2. Tamaño</h2>
 <div class="row" id="sizes"></div>
-<p class="hint">Carne extra: +$60 (hasta doble).</p>
+<p class="hint">Doble = carne extra (+$60).</p>
 
-<h2>3. Salsas gratis <span id="sc" style="font-weight:500;font-size:15px;color:var(--muted)"></span></h2>
+<h2>3. Salsas <span id="sc" style="font-weight:500;font-size:15px;color:var(--muted)"></span></h2>
 <div class="row" id="sauces"></div>
-<p class="hint">Hasta 3 salsas por hamburguesa, sin costo extra.</p>
+<p class="hint">2 salsas gratis. La 3.ª tiene un costo extra.</p>
 
 <h2>4. Personaliza</h2>
 <p class="hint" style="margin-top:0">Sacar ingredientes (sin costo):</p>
 <div class="row" id="rm"></div>
-<p class="hint">Agregar extras:</p>
+<h2>⭐ Sumale sabor</h2>
 <div class="row" id="ex"></div>
+<h2>🍟 Tus papas</h2>
+<p class="hint" style="margin-top:0">Salsa a elección (+$60) y panceta (+$40).</p>
+<div class="row" id="pa"></div>
+<h2>🥤 ¿Con Coca?</h2>
+<div class="row" id="co"></div>
 
 <h2 id="qh">5. Cantidad</h2>
 <div class="qty" id="qd"><button id="m" aria-label="Menos">−</button><b id="q" style="font-size:22px">1</b><button id="p" aria-label="Más">+</button></div>
@@ -87,9 +92,10 @@ pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);bord
 <h2>Tus datos</h2>
 <div class="row" style="margin-bottom:12px" id="mode"></div>
 <label for="nm">Nombre</label><input id="nm" autocomplete="name">
-<div id="adw"><label for="ad">Dirección de entrega</label><input id="ad" autocomplete="street-address"></div>
+<div id="adw"><button class="btn ghost" id="gps" type="button">📍 Agregar mi ubicación</button><p class="hint" id="gm" aria-live="polite">Si estás en el lugar de la entrega, toca el botón. Si no, escribe la dirección.</p><label for="ad">Dirección de entrega</label><input id="ad" autocomplete="street-address"></div>
 <label for="nt">Notas (opcional)</label><textarea id="nt" rows="2"></textarea>
 
+<div id="of"></div>
 <pre id="pv"></pre>
 <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
 <div style="height:10px"></div>
@@ -107,58 +113,80 @@ var B=[
 {n:'BBQ Rodeo',d:'Carne smash, cheddar, panceta crocante, cebolla y salsa barbacoa.',o:[['Simple',350],['Doble',410]]},
 {n:'Triple Presión',d:'Tres carnes smash, triple queso y salsa sabor bacon.',o:[['Triple',450]]},
 {n:'La Completa',d:'Carne smash, cheddar, lechuga, tomate, cebolla y salsa sabor bacon.',o:[['Simple',340],['Doble',400]]}];
-var ING={'Faje Classic':['cheddar','cebolla','ketchup','mostaza'],'Doble Smash':['cheddar','salsa sabor bacon'],'Smash Bacon':['cheddar','panceta'],'Crunch de Cebolla':['cheddar','cebolla','mayo'],'La Aplastada Picante':['cheddar','cebolla'],'BBQ Rodeo':['cheddar','panceta','cebolla'],'Triple Presión':['queso','salsa sabor bacon'],'La Completa':['cheddar','lechuga','tomate','cebolla']};
+var ING={'Faje Classic':['cheddar','cebolla','ketchup','mostaza'],'Doble Smash':['cheddar','salsa sabor bacon'],'Smash Bacon':['cheddar','panceta'],'Crunch de Cebolla':['cheddar','cebolla','mayo'],'La Aplastada Picante':['cheddar','cebolla','salsa picante'],'BBQ Rodeo':['cheddar','panceta','cebolla','salsa barbacoa'],'Triple Presión':['queso','salsa sabor bacon'],'La Completa':['cheddar','lechuga','tomate','cebolla','salsa sabor bacon']};
+// ===== CAMBIA ESTOS VALORES (son de EJEMPLO) =====
+var SALSA3=20;   // precio de la 3.ª salsa
+var COMBO=15;    // descuento en hamburguesa Doble + Coca
+var PAPAS=90;    // porción de papas extra
+// =================================================
+var PSALSA=60,PPANC=40; // salsa y panceta en las papas
 var EX=[['Panceta extra',50],['Cheddar extra',30]],COCA=85;
 var SA=['Sabor bacon','Barbacoa','Picante','Ketchup','Mostaza','Mayonesa'],WA='59899007241';
-var s={e:null,b:0,z:0,sa:[],rm:[],ex:[],c:false,q:1,cart:[],mode:'Delivery'};
+var s={e:null,b:0,z:0,sa:[],rm:[],ex:[],c:false,q:1,cart:[],mode:'Delivery',pp:0,ps:'',pb:false};
 var $=function(i){return document.getElementById(i)};
 function $$(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
 function money(n){return '$'+n}
 function exSum(a){var t=0;EX.forEach(function(e){if(a.indexOf(e[0])>-1)t+=e[1]});return t}
-function unit(){return B[s.b].o[s.z][1]+exSum(s.ex)+(s.c?COCA:0)}
+function unit(){return B[s.b].o[s.z][1]+exSum(s.ex)+(s.c?COCA:0)+(s.ps?PSALSA:0)+(s.pb?PPANC:0)+(s.sa.length>2?SALSA3:0)-(s.c&&B[s.b].o[s.z][0]==='Doble'?COMBO:0)}
 function tog(a,v){return a.indexOf(v)>-1?a.filter(function(x){return x!==v}):a.concat(v)}
 function chip(box,txt,on,fn,dis){var e=$$('button','chip',txt);e.setAttribute('aria-pressed',on);e.disabled=!!dis;e.onclick=fn;$(box).appendChild(e)}
 function quick(i){var b=B[i],z=b.o[0][0],u=b.o[0][1];s.cart.push({n:b.n,z:z,sa:[],rm:[],ex:[],c:false,who:'',q:1,u:u,p:u});draw();$('bn').textContent='✓ Agregada: '+b.n;setTimeout(bar,1800)}
 function bar(){var n=s.cart.length;$('bn').textContent=n+(n===1?' hamburguesa':' hamburguesas');$('bt').textContent='Total '+money(total())}
-function total(){var t=0;s.cart.forEach(function(x){t+=x.p});return t}
+function total(){var t=0;s.cart.forEach(function(x){t+=x.p});return t+(s.cart.length?s.pp*PAPAS:0)}
+function trae(i,n){var g=ING[B[i].n],k=n.toLowerCase();return g.indexOf(k)>-1||g.indexOf('salsa '+k)>-1}
 function draw(){
-$('burgers').innerHTML='';B.forEach(function(b,i){var e=$$('div','card','<b>'+b.n+'</b><small>'+b.d+' · desde '+money(b.o[0][1])+'</small>');e.setAttribute('role','radio');e.tabIndex=0;e.setAttribute('aria-checked',i===s.b);var pick=function(){s.b=i;s.z=0;s.rm=[];draw()};e.onclick=pick;e.onkeydown=function(ev){if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick()}};$('burgers').appendChild(e)});
+$('burgers').innerHTML='';B.forEach(function(b,i){var e=$$('div','card','<b>'+b.n+'</b><small>'+b.d+' · desde '+money(b.o[0][1])+'</small>');e.setAttribute('role','radio');e.tabIndex=0;e.setAttribute('aria-checked',i===s.b);var pick=function(){s.b=i;s.z=0;s.rm=[];s.sa=s.sa.filter(function(n){return !trae(i,n)});draw()};e.onclick=pick;e.onkeydown=function(ev){if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick()}};$('burgers').appendChild(e)});
 $('sizes').innerHTML='';B[s.b].o.forEach(function(o,i){chip('sizes',o[0]+' '+money(o[1]),i===s.z,function(){s.z=i;draw()})});
-$('sauces').innerHTML='';SA.forEach(function(n){var on=s.sa.indexOf(n)>-1;chip('sauces',n,on,function(){s.sa=tog(s.sa,n);draw()},!on&&s.sa.length>=3)});
-$('sc').textContent='('+s.sa.length+'/3)';
+var o=B[s.b].o;if(o[s.z][0]==='Simple'&&o[s.z+1])chip('sizes','🔥 Hacela doble por +'+money(o[s.z+1][1]-o[s.z][1]),false,function(){s.z++;draw()});
+$('sauces').innerHTML='';SA.filter(function(n){return !trae(s.b,n)}).forEach(function(n){var on=s.sa.indexOf(n)>-1;chip('sauces',n,on,function(){s.sa=tog(s.sa,n);draw()},!on&&s.sa.length>=3)});
+$('sc').textContent='('+s.sa.length+'/3 · 2 gratis, la 3.ª +'+money(SALSA3)+')';
 $('rm').innerHTML='';ING[B[s.b].n].forEach(function(i){chip('rm','Sin '+i,s.rm.indexOf(i)>-1,function(){s.rm=tog(s.rm,i);draw()})});
 $('ex').innerHTML='';EX.forEach(function(e){chip('ex','+ '+e[0]+' (+'+money(e[1])+')',s.ex.indexOf(e[0])>-1,function(){s.ex=tog(s.ex,e[0]);draw()})});
-chip('ex','+ Coca 600 ml (+'+money(COCA)+')',s.c,function(){s.c=!s.c;draw()});
+$('pa').innerHTML='';SA.concat('Cheddar').forEach(function(n){chip('pa',n,s.ps===n,function(){s.ps=s.ps===n?'':n;draw()})});
+chip('pa','+ Panceta (+'+money(PPANC)+')',s.pb,function(){s.pb=!s.pb;draw()});
+var dob=B[s.b].o[s.z][0]==='Doble';
+$('co').innerHTML='';chip('co',dob?'🥤 Combo: sumá Coca 600 ml por +'+money(COCA-COMBO)+' (ahorrás '+money(COMBO)+')':'+ Coca 600 ml (+'+money(COCA)+')',s.c,function(){s.c=!s.c;draw()});
 $('q').textContent=s.q;
 var ed=s.e!==null;$('qh').style.display=$('qd').style.display=ed?'none':'';$('cx').style.display=ed?'block':'none';
 $('add').textContent=ed?'Guardar cambios · '+money(unit()):'Agregar al pedido · '+money(unit()*s.q);
 $('mode').innerHTML='';['Delivery','Takeaway'].forEach(function(m){chip('mode',m==='Delivery'?'Delivery (te lo llevamos)':'Takeaway (lo paso a buscar)',s.mode===m,function(){s.mode=m;draw()})});
 $('adw').style.display=s.mode==='Delivery'?'block':'none';
 var c=$('cart');c.innerHTML=s.cart.length?'':'<p class="hint">Todavía no agregaste nada.</p>';
-s.cart.forEach(function(it,i){var det=[(it.sa.length?'Salsas: '+it.sa.join(', '):'Sin salsas')];if(it.rm.length)det.push('Sin '+it.rm.join(', '));if(it.ex.length)det.push('Extra: '+it.ex.join(', '));if(it.c)det.push('Con Coca 600 ml');if(it.who)det.push('Para: '+it.who);
+s.cart.forEach(function(it,i){var det=[(it.sa.length?'Salsas: '+it.sa.join(', '):'Sin salsas')];if(it.rm.length)det.push('Sin '+it.rm.join(', '));if(it.ex.length)det.push('Extra: '+it.ex.join(', '));if(it.ps)det.push('Papas con salsa '+it.ps);if(it.pb)det.push('Papas con panceta');if(it.c)det.push('Con Coca 600 ml');if(it.who)det.push('Para: '+it.who);
 var e=$$('div','item','<div><b>#'+(i+1)+' '+it.n+' ('+it.z+')</b>'+(s.e===i?' <small style="display:inline">(editando)</small>':'')+'<small>'+det.join(' · ')+'</small><button class="x" data-a="edit" data-i="'+i+'">Editar</button> · <button class="x" data-a="dup" data-i="'+i+'">Duplicar</button> · <button class="x" data-a="del" data-i="'+i+'">Quitar</button></div><b>'+money(it.p)+'</b>');c.appendChild(e)});
 c.querySelectorAll('.x').forEach(function(x){x.onclick=function(){var i=+x.dataset.i,a=x.dataset.a;if(a==='edit'){edit(i);return}if(a==='del'){s.cart.splice(i,1);if(s.e!==null){s.e=null;reset()}}else s.cart.splice(i+1,0,JSON.parse(JSON.stringify(s.cart[i])));draw()}});
+var of=$('of');of.innerHTML='';if(s.cart.length){of.innerHTML='<h2>¿Sumás algo más?</h2><div class="row" id="ofr" style="margin-bottom:12px"></div>';
+var k=s.cart.findIndex(function(x){return !x.c});
+if(k>-1){var it=s.cart[k],d=it.z==='Doble'?COMBO:0;chip('ofr','+ Coca para la #'+(k+1)+' (+'+money(COCA-d)+')',false,function(){it.c=true;it.p+=COCA-d;it.u=it.p;s.e=null;reset();draw()})}
+chip('ofr','+ Papas extra (+'+money(PAPAS)+')',false,function(){s.pp++;draw()});
+if(s.pp)chip('ofr','Quitar papas extra ('+s.pp+')',true,function(){s.pp--;draw()})}else s.pp=0;
 $('tot').textContent=money(total());bar();build()}
 function build(){
 var t=total(),nm=$('nm').value.trim(),ad=$('ad').value.trim(),nt=$('nt').value.trim();
 var L=['Hola Faje, quiero hacer un pedido:',''];
-s.cart.forEach(function(it,i){var p=[(i+1)+') '+it.n+' ('+it.z+')'];if(it.sa.length)p.push('Salsas: '+it.sa.join(', '));if(it.rm.length)p.push('Sin '+it.rm.join(', '));if(it.ex.length)p.push('Extra: '+it.ex.join(', '));if(it.c)p.push('Con Coca 600 ml');if(it.who)p.push('Para: '+it.who);p.push(money(it.p));L.push(p.join(' - '))});
+s.cart.forEach(function(it,i){var p=[(i+1)+') '+it.n+' ('+it.z+')'];if(it.sa.length)p.push('Salsas: '+it.sa.join(', '));if(it.rm.length)p.push('Sin '+it.rm.join(', '));if(it.ex.length)p.push('Extra: '+it.ex.join(', '));if(it.ps)p.push('Papas con salsa '+it.ps);if(it.pb)p.push('Papas con panceta');if(it.c)p.push('Con Coca 600 ml');if(it.who)p.push('Para: '+it.who);p.push(money(it.p));L.push(p.join(' - '))});
+if(s.pp)L.push('Papas extra x'+s.pp+' - '+money(s.pp*PAPAS));
 L.push('','Total: '+money(t)+' (papas incluidas)','Modalidad: '+s.mode,'Nombre: '+nm);
-if(s.mode==='Delivery')L.push('Dirección: '+ad);
+if(s.mode==='Delivery'){if(ad)L.push('Dirección: '+ad);if(loc)L.push('Ubicación: '+loc)}
 if(nt)L.push('Notas: '+nt);
-var txt=L.join('\n'),ok=s.cart.length&&nm&&(s.mode==='Takeaway'||ad);
+var txt=L.join('\n'),ok=s.cart.length&&nm&&(s.mode==='Takeaway'||ad||loc);
 $('pv').textContent=s.cart.length?txt:'Aquí verás el mensaje de tu pedido.';
 var a=$('wa');a.href=ok?'https://wa.me/'+WA+'?text='+encodeURIComponent(txt):'#';a.setAttribute('aria-disabled',!ok);
 $('cp').dataset.t=txt;$('cp').disabled=!ok;
-if(!ok&&s.cart.length)$('msg').textContent='Completa tu nombre'+(s.mode==='Delivery'?' y la dirección':'')+' para enviar.'}
+if(!ok&&s.cart.length)$('msg').textContent='Completa tu nombre'+(s.mode==='Delivery'?' y la dirección o ubicación':'')+' para enviar.'}
 $('m').onclick=function(){s.q=Math.max(1,s.q-1);draw()};
 $('p').onclick=function(){s.q=Math.min(20,s.q+1);draw()};
-function reset(){s.sa=[];s.rm=[];s.ex=[];s.c=false;s.q=1;$('who').value=''}
-function edit(i){var it=s.cart[i],bi=0;B.forEach(function(b,k){if(b.n===it.n)bi=k});s.b=bi;s.z=0;B[bi].o.forEach(function(o,k){if(o[0]===it.z)s.z=k});s.sa=it.sa.slice();s.rm=it.rm.slice();s.ex=it.ex.slice();s.c=it.c;s.q=1;s.e=i;$('who').value=it.who;draw();window.scrollTo({top:0,behavior:'smooth'})}
-$('add').onclick=function(){var b=B[s.b],u=unit(),it={n:b.n,z:b.o[s.z][0],sa:s.sa.slice(),rm:s.rm.slice(),ex:s.ex.slice(),c:s.c,who:$('who').value.trim(),q:1,u:u,p:u};if(s.e!==null){s.cart[s.e]=it;s.e=null}else{for(var k=0;k<s.q;k++)s.cart.push(JSON.parse(JSON.stringify(it)))}reset();draw();$('cart').scrollIntoView({behavior:'smooth',block:'center'})};
+function reset(){s.sa=[];s.rm=[];s.ex=[];s.c=false;s.ps='';s.pb=false;s.q=1;$('who').value=''}
+function edit(i){var it=s.cart[i],bi=0;B.forEach(function(b,k){if(b.n===it.n)bi=k});s.b=bi;s.z=0;B[bi].o.forEach(function(o,k){if(o[0]===it.z)s.z=k});s.sa=it.sa.slice();s.rm=it.rm.slice();s.ex=it.ex.slice();s.c=it.c;s.ps=it.ps||'';s.pb=!!it.pb;s.q=1;s.e=i;$('who').value=it.who;draw();window.scrollTo({top:0,behavior:'smooth'})}
+$('add').onclick=function(){var b=B[s.b],u=unit(),it={n:b.n,z:b.o[s.z][0],sa:s.sa.slice(),rm:s.rm.slice(),ex:s.ex.slice(),c:s.c,ps:s.ps,pb:s.pb,who:$('who').value.trim(),q:1,u:u,p:u};if(s.e!==null){s.cart[s.e]=it;s.e=null}else{for(var k=0;k<s.q;k++)s.cart.push(JSON.parse(JSON.stringify(it)))}reset();draw();$('cart').scrollIntoView({behavior:'smooth',block:'center'})};
 $('cx').onclick=function(){s.e=null;reset();draw()};
 $('see').onclick=function(){$('cart').scrollIntoView({behavior:'smooth',block:'center'})};
 $('more').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+var loc='';
+$('gps').onclick=function(){var m=$('gm'),no='No pude obtener la ubicación. Escribe la dirección o envíala desde el clip 📎 de WhatsApp.';
+if(!navigator.geolocation){m.textContent=no;return}
+m.textContent='Buscando tu ubicación…';
+navigator.geolocation.getCurrentPosition(function(g){loc='https://maps.google.com/?q='+g.coords.latitude.toFixed(6)+','+g.coords.longitude.toFixed(6);m.textContent='✓ Ubicación agregada al pedido.';build()},function(){m.textContent=no},{enableHighAccuracy:true,timeout:10000})};
 ['nm','ad','nt'].forEach(function(i){$(i).oninput=build});
 $('cp').onclick=function(){var t=this.dataset.t,m=$('msg');try{navigator.clipboard.writeText(t).then(function(){m.textContent='Mensaje copiado. Pégalo en WhatsApp y envíalo al 099-007-241.'},function(){m.textContent='No pude copiar. Selecciona el mensaje de arriba y cópialo.'})}catch(e){m.textContent='No pude copiar. Selecciona el mensaje de arriba y cópialo.'}};
 draw();
