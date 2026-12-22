@@ -116,7 +116,7 @@ var B=[
 var ING={'Faje Classic':['cheddar','cebolla','ketchup','mostaza'],'Doble Smash':['cheddar','salsa sabor bacon'],'Smash Bacon':['cheddar','panceta'],'Crunch de Cebolla':['cheddar','cebolla','mayo'],'La Aplastada Picante':['cheddar','cebolla','salsa picante'],'BBQ Rodeo':['cheddar','panceta','cebolla','salsa barbacoa'],'Triple Presión':['queso','salsa sabor bacon'],'La Completa':['cheddar','lechuga','tomate','cebolla','salsa sabor bacon']};
 // ===== CAMBIA ESTOS VALORES (son de EJEMPLO) =====
 var SALSA3=20;   // precio de la 3.ª salsa
-var COMBO=15;    // descuento en hamburguesa Doble + Coca
+var COMBO=0;     // descuento en hamburguesa Doble + Coca
 var PAPAS=90;    // porción de papas extra
 // =================================================
 var PSALSA=60,PPANC=40; // salsa y panceta en las papas
@@ -145,7 +145,7 @@ $('ex').innerHTML='';EX.forEach(function(e){chip('ex','+ '+e[0]+' (+'+money(e[1]
 $('pa').innerHTML='';SA.concat('Cheddar').forEach(function(n){chip('pa',n,s.ps===n,function(){s.ps=s.ps===n?'':n;draw()})});
 chip('pa','+ Panceta (+'+money(PPANC)+')',s.pb,function(){s.pb=!s.pb;draw()});
 var dob=B[s.b].o[s.z][0]==='Doble';
-$('co').innerHTML='';chip('co',dob?'🥤 Combo: sumá Coca 600 ml por +'+money(COCA-COMBO)+' (ahorrás '+money(COMBO)+')':'+ Coca 600 ml (+'+money(COCA)+')',s.c,function(){s.c=!s.c;draw()});
+$('co').innerHTML='';chip('co',dob&&COMBO?'🥤 Combo: sumá Coca 600 ml por +'+money(COCA-COMBO)+' (ahorrás '+money(COMBO)+')':'+ Coca 600 ml (+'+money(COCA)+')',s.c,function(){s.c=!s.c;draw()});
 $('q').textContent=s.q;
 var ed=s.e!==null;$('qh').style.display=$('qd').style.display=ed?'none':'';$('cx').style.display=ed?'block':'none';
 $('add').textContent=ed?'Guardar cambios · '+money(unit()):'Agregar al pedido · '+money(unit()*s.q);
