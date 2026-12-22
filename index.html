@@ -72,7 +72,7 @@ pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);bord
 <h2>⭐ Sumale sabor</h2>
 <div class="row" id="ex"></div>
 <h2>🍟 Tus papas</h2>
-<p class="hint" style="margin-top:0">Salsa a elección (+$60) y panceta (+$40).</p>
+<p class="hint" style="margin-top:0">Salsa a elección (+$20), cheddar (+$60) y panceta (+$40).</p>
 <div class="row" id="pa"></div>
 <h2>🥤 ¿Con Coca?</h2>
 <div class="row" id="co"></div>
@@ -119,7 +119,7 @@ var SALSA3=20;   // precio de la 3.ª salsa
 var COMBO=0;     // descuento en hamburguesa Doble + Coca
 var PAPAS=90;    // porción de papas extra
 // =================================================
-var PSALSA=60,PPANC=40; // salsa y panceta en las papas
+var PSALSA=20,PCHED=60,PPANC=40; // salsa y panceta en las papas
 var EX=[['Panceta extra',50],['Cheddar extra',30]],COCA=85;
 var SA=['Sabor bacon','Barbacoa','Picante','Ketchup','Mostaza','Mayonesa'],WA='59899007241';
 var s={e:null,b:0,z:0,sa:[],rm:[],ex:[],c:false,q:1,cart:[],mode:'Delivery',pp:0,ps:'',pb:false};
@@ -127,7 +127,7 @@ var $=function(i){return document.getElementById(i)};
 function $$(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
 function money(n){return '$'+n}
 function exSum(a){var t=0;EX.forEach(function(e){if(a.indexOf(e[0])>-1)t+=e[1]});return t}
-function unit(){return B[s.b].o[s.z][1]+exSum(s.ex)+(s.c?COCA:0)+(s.ps?PSALSA:0)+(s.pb?PPANC:0)+(s.sa.length>2?SALSA3:0)-(s.c&&B[s.b].o[s.z][0]==='Doble'?COMBO:0)}
+function unit(){return B[s.b].o[s.z][1]+exSum(s.ex)+(s.c?COCA:0)+(s.ps?(s.ps==='Cheddar'?PCHED:PSALSA):0)+(s.pb?PPANC:0)+(s.sa.length>2?SALSA3:0)-(s.c&&B[s.b].o[s.z][0]==='Doble'?COMBO:0)}
 function tog(a,v){return a.indexOf(v)>-1?a.filter(function(x){return x!==v}):a.concat(v)}
 function chip(box,txt,on,fn,dis){var e=$$('button','chip',txt);e.setAttribute('aria-pressed',on);e.disabled=!!dis;e.onclick=fn;$(box).appendChild(e)}
 function quick(i){var b=B[i],z=b.o[0][0],u=b.o[0][1];s.cart.push({n:b.n,z:z,sa:[],rm:[],ex:[],c:false,who:'',q:1,u:u,p:u});draw();$('bn').textContent='✓ Agregada: '+b.n;setTimeout(bar,1800)}
@@ -142,7 +142,7 @@ $('sauces').innerHTML='';SA.filter(function(n){return !trae(s.b,n)}).forEach(fun
 $('sc').textContent='('+s.sa.length+'/3 · 2 gratis, la 3.ª +'+money(SALSA3)+')';
 $('rm').innerHTML='';ING[B[s.b].n].forEach(function(i){chip('rm','Sin '+i,s.rm.indexOf(i)>-1,function(){s.rm=tog(s.rm,i);draw()})});
 $('ex').innerHTML='';EX.forEach(function(e){chip('ex','+ '+e[0]+' (+'+money(e[1])+')',s.ex.indexOf(e[0])>-1,function(){s.ex=tog(s.ex,e[0]);draw()})});
-$('pa').innerHTML='';SA.concat('Cheddar').forEach(function(n){chip('pa',n,s.ps===n,function(){s.ps=s.ps===n?'':n;draw()})});
+$('pa').innerHTML='';SA.concat('Cheddar').forEach(function(n){chip('pa',n+' (+'+money(n==='Cheddar'?PCHED:PSALSA)+')',s.ps===n,function(){s.ps=s.ps===n?'':n;draw()})});
 chip('pa','+ Panceta (+'+money(PPANC)+')',s.pb,function(){s.pb=!s.pb;draw()});
 var dob=B[s.b].o[s.z][0]==='Doble';
 $('co').innerHTML='';chip('co',dob&&COMBO?'🥤 Combo: sumá Coca 600 ml por +'+money(COCA-COMBO)+' (ahorrás '+money(COMBO)+')':'+ Coca 600 ml (+'+money(COCA)+')',s.c,function(){s.c=!s.c;draw()});
